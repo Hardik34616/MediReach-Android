@@ -21,6 +21,9 @@ import com.example.medireach.ui.theme.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.*
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
@@ -140,4 +143,24 @@ fun Choice(text: String, active: Boolean, modifier: Modifier = Modifier,
         .heightIn(min = Metrics.touch).background(background, CircleShape).padding(5.dp), Alignment.Center) {
         Text(text, style = MaterialTheme.typography.labelMedium, color = foreground, textAlign = TextAlign.Center)
     }
+}
+
+@Composable
+fun SlidingTabs(index: Int, count: Int, tint: Color, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
+    // Two spring speeds stretch the leading edge, then let the trailing edge catch up.
+    val lead = animateFloatAsState(index.toFloat(), spring(.75f, 475f), label = "Pill leading edge")
+    val tail = animateFloatAsState(index.toFloat(), spring(.85f, 305f), label = "Pill trailing edge")
+    Row(modifier.selectableGroup().drawBehind {
+        val cell = size.width / count
+        val center = (lead.value + tail.value) / 2 + .5f
+        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - center * cell else center * cell
+        val stretch = kotlin.math.abs(lead.value - tail.value).coerceAtMost(.35f)
+        val width = cell * (1 + stretch)
+        val height = size.height * (1 - stretch * .22f)
+        val origin = Offset(x - width / 2, (size.height - height) / 2)
+        val bounds = Size(width, height)
+        val radius = CornerRadius(height / 2)
+        drawRoundRect(Ink.copy(.08f), origin + Offset(0f, 1.dp.toPx()), bounds, radius)
+        drawRoundRect(tint, origin, bounds, radius)
+    }, verticalAlignment = Alignment.CenterVertically, content = content)
 }

@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 
 private enum class Page(val icon: Mark) {
     Home(Mark.Home), Medicines(Mark.Medicine), Orders(Mark.Orders), Profile(Mark.Profile)
@@ -293,25 +294,31 @@ private fun ProductCard(item: Medicine, modifier: Modifier, photo: Photo, open: 
 @Composable
 private fun GlassDock(page: Page, behind: GraphicsLayer, modifier: Modifier, select: (Page) -> Unit) {
     var offset by remember { mutableStateOf(Offset.Zero) }
-    Box(modifier.padding(bottom = Space.small).widthIn(max = 310.dp).fillMaxWidth(.86f)
+    Box(modifier.padding(bottom = Space.small).widthIn(max = 480.dp).fillMaxWidth(.92f)
         .shadow(8.dp, CircleShape, ambientColor = DeepTeal, spotColor = DeepTeal)
         .clip(CircleShape).onGloballyPositioned { offset = it.positionInParent() }) {
         // Sample the scrolling layer only inside the capsule. Keep controls sharp.
         if (android.os.Build.VERSION.SDK_INT >= 31) {
-            Box(Modifier.matchParentSize().background(Mint).blur(14.dp).drawBehind {
+            Box(Modifier.matchParentSize().background(Mint).blur(18.dp).drawBehind {
                 translate(-offset.x, -offset.y) { drawLayer(behind) }
             })
         }
-        Row(Modifier.fillMaxWidth().background(Paper.copy(.83f))
-            .border(1.dp, Paper.copy(.95f), CircleShape).padding(Space.small),
-            horizontalArrangement = Arrangement.SpaceEvenly) {
+        val glass = Brush.verticalGradient(listOf(Paper.copy(.96f), Paper.copy(.87f), Mint.copy(.91f)))
+        SlidingTabs(page.ordinal, Page.entries.size, Turquoise.copy(.23f),
+            Modifier.fillMaxWidth().background(glass)
+                .border(1.dp, Paper.copy(.94f), CircleShape).padding(6.dp).clip(CircleShape)) {
             Page.entries.forEach { tab ->
                 val active = page == tab
-                val bg by animateColorAsState(if (active) Turquoise else Mint.copy(.56f), tween(160), label = "Glass tint")
-                Box(Modifier.size(Metrics.avatar).clip(CircleShape).background(bg)
+                val color by animateColorAsState(if (active) DeepTeal else Ink, tween(150), label = "Tab color")
+                Column(Modifier.weight(1f).heightIn(min = 62.dp)
                     .semantics { contentDescription = tab.name }
-                    .selectable(active, role = Role.Tab) { select(tab) }, Alignment.Center) {
-                    Glyph(tab.icon, if (active) Ink else Muted)
+                    .selectable(active, interactionSource = remember { MutableInteractionSource() },
+                        indication = null, role = Role.Tab) { select(tab) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
+                    Glyph(tab.icon, color, Metrics.icon)
+                    Text(tab.name, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodySmall,
+                        color = color, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium)
                 }
             }
         }

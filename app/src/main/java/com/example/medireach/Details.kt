@@ -46,15 +46,13 @@ fun Details(item: Medicine, inCart: Int?, back: () -> Unit, cart: () -> Unit, ad
                     }
                     Quantity(quantity) { quantity = it }
                 }
-                Row(Modifier.fillMaxWidth().background(Paper.copy(.45f), CircleShape)
+                SlidingTabs(tab, 3, Paper, Modifier.fillMaxWidth().background(Paper.copy(.45f), CircleShape)
                     .border(1.dp, Paper.copy(.7f), CircleShape).padding(Space.tiny)
-                    .selectableGroup()) {
+                    .clip(CircleShape)) {
                     listOf("Description", "Reviews", "Usage info").forEachIndexed { index, label ->
                         val active = tab == index
-                        val fill by animateColorAsState(if (active) Paper else Color.Transparent,
-                            tween(160), label = "Segment tint")
-                        Box(Modifier.weight(if (index == 0) 1.15f else 1f).heightIn(min = Metrics.touch)
-                            .clip(CircleShape).background(fill)
+                        Box(Modifier.weight(1f).heightIn(min = Metrics.touch)
+                            .clip(CircleShape)
                             .selectable(active, role = Role.Tab) { tab = index }, Alignment.Center) {
                             Text(label, style = MaterialTheme.typography.labelMedium,
                                 color = if (active) DeepTeal else Muted, textAlign = TextAlign.Center)
